@@ -1,0 +1,38 @@
+-- Seed data. Password for app users: Password@123
+INSERT INTO roles(name,description) VALUES ('ADMIN','Full platform administrator'),('RELATIONSHIP_MANAGER','Investor portfolio relationship manager'),('OPERATIONS','Back-office operations team'),('COMPLIANCE','Audit and compliance reviewer') ON CONFLICT(name) DO NOTHING;
+INSERT INTO users(name, email, password)
+SELECT 'Aarav Admin', 'admin@uwip.local', '$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@uwip.local');
+INSERT INTO users(name, email, password)
+SELECT 'Riya Relationship', 'rm@uwip.local', '$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'rm@uwip.local');
+INSERT INTO users(name, email, password)
+SELECT 'Om Operations', 'ops@uwip.local', '$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'ops@uwip.local');
+INSERT INTO users(name, email, password)
+SELECT 'Chitra Compliance', 'compliance@uwip.local', '$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'compliance@uwip.local');
+INSERT INTO user_roles(user_id,role_id) SELECT u.user_id,r.id FROM users u JOIN roles r ON r.name='ADMIN' WHERE u.email='admin@uwip.local' ON CONFLICT DO NOTHING;
+INSERT INTO user_roles(user_id,role_id) SELECT u.user_id,r.id FROM users u JOIN roles r ON r.name='RELATIONSHIP_MANAGER' WHERE u.email='rm@uwip.local' ON CONFLICT DO NOTHING;
+INSERT INTO user_roles(user_id,role_id) SELECT u.user_id,r.id FROM users u JOIN roles r ON r.name='OPERATIONS' WHERE u.email='ops@uwip.local' ON CONFLICT DO NOTHING;
+INSERT INTO user_roles(user_id,role_id) SELECT u.user_id,r.id FROM users u JOIN roles r ON r.name='COMPLIANCE' WHERE u.email='compliance@uwip.local' ON CONFLICT DO NOTHING;
+
+INSERT INTO equity_users(investor_id,full_name,email,pan_number,demat_account,password_hash) VALUES
+('INV1001','Rahul Sharma','rahul.sharma@example.com','ABCDE1234F','DMAT1001001','$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'),('INV1002','Priya Reddy','priya.reddy@example.com','BCDEF2345G','DMAT1001002','$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.'),('INV1003','Arjun Mehta','arjun.mehta@example.com','CDEFG3456H','DMAT1001003','$2b$10$aFzgECTtJTpn71iVwy5eR.TWeghwRXJucHI3dRH0WEFco1c.Er38.') ON CONFLICT(investor_id) DO NOTHING;
+INSERT INTO equity_market_prices(stock_symbol,company_name,current_price,day_change_percent) VALUES ('RELIANCE','Reliance Industries',2850.50,1.25),('TCS','Tata Consultancy',3850.00,0.85),('INFY','Infosys',1520.75,-0.45),('HDFCBANK','HDFC Bank',1680.20,1.10),('ICICIBANK','ICICI Bank',980.40,0.65) ON CONFLICT(stock_symbol) DO UPDATE SET current_price=EXCLUDED.current_price,day_change_percent=EXCLUDED.day_change_percent;
+INSERT INTO equity_holdings(investor_id,stock_symbol,quantity,avg_buy_price,current_market_price,exchange) VALUES ('INV1001','RELIANCE',50,2700.00,2850.50,'NSE'),('INV1001','TCS',30,3600.00,3850.00,'NSE'),('INV1001','INFY',100,1400.00,1520.75,'NSE'),('INV1002','HDFCBANK',75,1550.00,1680.20,'NSE'),('INV1002','ICICIBANK',120,900.00,980.40,'NSE');
+INSERT INTO equity_transactions(investor_id,stock_symbol,transaction_type,quantity,price,exchange,realized_gain,executed_at) VALUES ('INV1001','RELIANCE','BUY',50,2700.00,'NSE',NULL,'2024-01-15 10:30:00+05:30'),('INV1001','TCS','BUY',30,3600.00,'NSE',NULL,'2024-02-10 11:15:00+05:30'),('INV1001','INFY','SELL',20,1500.00,'NSE',2000.00,'2024-06-20 14:00:00+05:30');
+INSERT INTO equity_watchlist(investor_id,stock_symbol) VALUES ('INV1001','HDFCBANK'),('INV1001','SBIN'),('INV1002','RELIANCE') ON CONFLICT DO NOTHING;
+
+INSERT INTO mf_customers(customer_ref,full_name,email,pan_number,folio_number) VALUES ('CUST-1001','Rahul Sharma','rahul.sharma@example.com','ABCDE1234F','FOLIO-RS-001'),('CUST-1002','Priya Reddy','priya.reddy@example.com','BCDEF2345G','FOLIO-PR-002'),('CUST-1003','Arjun Mehta','arjun.mehta@example.com','CDEFG3456H','FOLIO-AM-003') ON CONFLICT(customer_ref) DO NOTHING;
+INSERT INTO mf_schemes(scheme_code,scheme_name,amc_name,fund_category,risk_category,nav_value,nav_date) VALUES ('SBI-BLUECHIP','SBI Bluechip Fund','SBI Mutual Fund','Large Cap','Moderate',68.4521,'2026-05-01'),('AXIS-SMALLCAP','Axis Small Cap Fund','Axis Mutual Fund','Small Cap','Very High',95.2310,'2026-05-01'),('HDFC-FLEXI','HDFC Flexi Cap Fund','HDFC Mutual Fund','Flexi Cap','Moderately High',892.15,'2026-05-01') ON CONFLICT(scheme_code) DO UPDATE SET nav_value=EXCLUDED.nav_value,nav_date=EXCLUDED.nav_date;
+INSERT INTO mf_customer_funds(customer_ref,scheme_code,units,invested_amount,current_value,investment_date) VALUES ('CUST-1001','SBI-BLUECHIP',500.0000,30000.00,34226.05,'2023-06-01'),('CUST-1001','HDFC-FLEXI',100.0000,80000.00,89215.00,'2023-08-15'),('CUST-1002','AXIS-SMALLCAP',200.0000,15000.00,19046.20,'2023-09-01');
+INSERT INTO mf_sips(customer_ref,scheme_code,sip_amount,sip_status,start_date,next_due_date) VALUES ('CUST-1001','SBI-BLUECHIP',5000.00,'ACTIVE','2023-06-01',CURRENT_DATE-INTERVAL '8 days'),('CUST-1001','HDFC-FLEXI',3000.00,'ACTIVE','2024-01-01',CURRENT_DATE+INTERVAL '7 days'),('CUST-1002','AXIS-SMALLCAP',2500.00,'PAUSED','2023-09-01',NULL);
+INSERT INTO mf_transactions(customer_ref,scheme_code,transaction_type,amount,units,redemption_status,executed_at) VALUES ('CUST-1001','SBI-BLUECHIP','PURCHASE',5000.00,73.0500,NULL,'2026-04-05 08:00:00+05:30'),('CUST-1001','HDFC-FLEXI','PURCHASE',10000.00,11.2100,NULL,'2026-04-05 08:00:00+05:30');
+
+INSERT INTO unified_investors(unified_investor_id,full_name,pan_number,email,phone) VALUES ('UINV001','Rahul Sharma','ABCDE1234F','rahul@gmail.com','9876543210'),('UINV002','Priya Reddy','PQRSX5678K','priya@gmail.com','9988776655') ON CONFLICT(unified_investor_id) DO NOTHING;
+INSERT INTO investor_identity_mapping(unified_investor_id,equity_investor_id,mf_customer_id) VALUES ('UINV001','INV1001','CUST-1001'),('UINV002','INV1002','CUST-1002') ON CONFLICT(unified_investor_id) DO UPDATE SET equity_investor_id=EXCLUDED.equity_investor_id,mf_customer_id=EXCLUDED.mf_customer_id;
+INSERT INTO real_estate_properties(unified_investor_id,property_name,property_type,address,city,state,country,purchase_price,current_market_value,purchase_date,ownership_percentage,monthly_rental_income,status) VALUES ('UINV001','Skyline Residency Flat','Apartment','Madhapur, Hyderabad','Hyderabad','Telangana','India',4500000,6500000,'2020-05-10',100,35000,'ACTIVE'),('UINV002','Green Valley Villa','Villa','Gachibowli, Hyderabad','Hyderabad','Telangana','India',9000000,12000000,'2019-11-20',100,55000,'ACTIVE');
+INSERT INTO property_valuation_history(property_id,valuation_amount,valuation_date,valuation_source,notes) VALUES (1,5000000,'2021-01-01','Internal Assessment','Market appreciation'),(1,6500000,'2026-01-01','External Valuation Agency','Recent valuation update'),(2,10000000,'2022-01-01','Internal Assessment','Annual review'),(2,12000000,'2026-01-01','External Valuation Agency','Luxury villa appreciation');
+INSERT INTO rental_income_transactions(property_id,amount,received_date,payment_status,tenant_name,notes) VALUES (1,35000,'2026-04-01','RECEIVED','Ramesh Kumar','Monthly rent received'),(1,35000,'2026-05-01','RECEIVED','Ramesh Kumar','Monthly rent received'),(2,55000,'2026-05-01','RECEIVED','Anita Sharma','Villa rental income');
+INSERT INTO real_estate_expenses(property_id,expense_type,amount,expense_date,notes) VALUES (1,'Maintenance',5000,'2026-05-10','Apartment maintenance charges'),(1,'Property Tax',12000,'2026-04-01','Annual tax payment'),(2,'Insurance',18000,'2026-03-01','Villa insurance premium');
