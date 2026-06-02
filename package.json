@@ -1,0 +1,15 @@
+{
+  "name": "unified-lite",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n \"MAIN,MF,STOCKS,FRONTEND\" -c \"cyan,yellow,green,magenta\" \"npm run dev:main\" \"npm run dev:mf\" \"npm run dev:stocks\" \"npm run dev:frontend\"",
+    "dev:main": "cd backend/main_server && npm start",
+    "dev:mf": "cd backend/mf_server && npm start",
+    "dev:stocks": "cd backend/stocks_server && npm start",
+    "dev:frontend": "cd backend/frontend && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
